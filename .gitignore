@@ -1,0 +1,32 @@
+# Python & build artifacts
+.venv/
+__pycache__/
+*.py[cod]
+build_tmp/
+dist_build/
+*.spec
+*.obj
+*.lib
+*.exp
+*.old*
+
+# Packaged runtime bundle & large binary assets (downloaded via setup_assets.ps1)
+MinimalIME/
+bin/
+models/
+downloads/
+
+# Large downloaded third-party dictionaries & compiled SQLite index
+dicts/*.sqlite
+dicts/*.sqlite-*
+dicts/8105.dict.yaml
+dicts/base.dict.yaml
+dicts/ext.dict.yaml
+dicts/others.dict.yaml
+dicts/tencent.dict.yaml
+dicts/moegirl.dict.yaml
+
+# User local state, personal memory & API keys (never commit!)
+config.json
+user_memory.sqlite*
+ime_app/minimal_ime.ico

@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>极简输入法 · Qwen3 拼音精准预测原型</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --border: #d4d4d8;
+      --border-soft: #e4e4e7;
+      --divider: #f0f0f2;
+      --hover: #f7f7f8;
+      --active-bg: #f4f4f5;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #9ca3af;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei UI", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 740px;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 24px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      background: var(--bg);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #a1a1aa;
+    }
+
+    .status-dot.online {
+      background: #27272a;
+    }
+
+    .editor-wrap {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 18px 20px;
+      min-height: 180px;
+      cursor: text;
+      transition: border-color 0.12s ease;
+    }
+
+    .editor-wrap:focus-within {
+      border-color: #71717a;
+    }
+
+    .editor-surface {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 140px;
+      outline: none;
+    }
+
+    .placeholder {
+      color: var(--text-muted);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .composing {
+      display: inline;
+      border-bottom: 1.5px solid #52525b;
+      padding-bottom: 1px;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .caret {
+      display: inline-block;
+      width: 1.5px;
+      height: 1.15em;
+      background: var(--text);
+      vertical-align: -0.18em;
+      margin-left: 1px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      50.01%, 100% { opacity: 0; }
+    }
+
+    /* Minimal White + Gray Border Candidate Popup */
+    .ime-popup {
+      margin-top: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.045);
+      overflow: hidden;
+      display: none;
+    }
+
+    .ime-popup.visible {
+      display: block;
+    }
+
+    .ime-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--divider);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .ime-pinyin {
+      font-family: "Consolas", "SFMono-Regular", monospace;
+      color: var(--text);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .ime-meta {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ime-candidates {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      min-height: 44px;
+    }
+
+    .cand-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      font-size: 15px;
+      color: var(--text);
+      transition: background 0.08s ease, border-color 0.08s ease;
+    }
+
+    .cand-item:hover {
+      background: var(--hover);
+    }
+
+    .cand-item.active {
+      background: var(--active-bg);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+
+    .cand-idx {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cand-empty {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 4px 6px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hints {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.1s ease, background 0.1s ease, color 0.1s ease;
+    }
+
+    button:hover {
+      border-color: var(--border);
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    .presets {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--divider);
+    }
+
+    .presets-title {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .preset-card {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+
+    .preset-card:hover {
+      border-color: var(--border);
+      background: var(--hover);
+    }
+
+    .preset-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .preset-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-family: "Consolas", monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">极简输入法 · 拼音精准预测</div>
+      <div class="status" id="statusBadge">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">连接本地 Qwen3 中…</span>
+      </div>
+    </header>
+
+    <div class="editor-wrap" id="editorWrap" tabindex="0">
+      <div class="editor-surface" id="editorSurface"></div>
+    </div>
+
+    <div class="ime-popup" id="imePopup">
+      <div class="ime-header">
+        <span class="ime-pinyin" id="imePinyin"></span>
+        <span class="ime-meta">
+          <span id="imeSeg"></span>
+          <span id="imeLatency"></span>
+        </span>
+      </div>
+      <div class="ime-candidates" id="imeCandidates"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="hints">直接敲英文拼音（全拼/简拼/混拼） · 空格/1-6上屏 · ←/→切词 · Enter输英文 · Esc取消</div>
+      <div class="btn-row">
+        <button id="clearBtn" type="button">清空文本</button>
+      </div>
+    </div>
+
+    <section class="presets">
+      <div class="presets-title">一键测试场景（语境消歧 / 简拼 / 切分歧义）</div>
+      <div class="preset-grid">
+        <button class="preset-card" type="button" data-ctx="这个产品设计" data-py="fangan">
+          <div class="preset-label">语境消歧 A</div>
+          <div class="preset-desc">“这个产品设计” + fangan</div>
+        </button>
+        <button class="preset-card" type="button" data-ctx="我对这种敷衍的态度很" data-py="fangan">
+          <div class="preset-label">语境消歧 B</div>
+          <div class="preset-desc">“我对这种敷衍的态度很” + fangan</div>
+        </button>
+        <button class="preset-card" type="button" data-ctx="老板刚发消息说，" data-py="wmtqgs">
+          <div class="preset-label">纯简拼整句</div>
+          <div class="preset-desc">“老板刚发消息说，” + wmtqgs</div>
+        </button>
+        <button class="preset-card" type="button" data-ctx="国庆假期我打算去" data-py="xian">
+          <div class="preset-label">切分歧义 A</div>
+          <div class="preset-desc">“国庆假期我打算去” + xian</div>
+        </button>
+        <button class="preset-card" type="button" data-ctx="别急，你" data-py="xian">
+          <div class="preset-label">切分歧义 B</div>
+          <div class="preset-desc">“别急，你” + xian</div>
+        </button>
+        <button class="preset-card" type="button" data-ctx="他今天真是全场最大的" data-py="xyb">
+          <div class="preset-label">流行语简拼 · 显眼包</div>
+          <div class="preset-desc">“他今天真是全场最大的” + xyb</div>
+        </button>
+        <button class="preset-card" type="button" data-ctx="世界就是一个巨大的" data-py="ctbz">
+          <div class="preset-label">热梗简拼 · 草台班子</div>
+          <div class="preset-desc">“世界就是一个巨大的” + ctbz</div>
+        </button>
+        <button class="preset-card" type="button" data-ctx="刚起床拉开窗帘，觉得" data-py="jintiantianqizhenhao">
+          <div class="preset-label">全拼长句</div>
+          <div class="preset-desc">jintiantianqizhenhao</div>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const editorWrap = document.getElementById("editorWrap");
+    const editorSurface = document.getElementById("editorSurface");
+    const imePopup = document.getElementById("imePopup");
+    const imePinyin = document.getElementById("imePinyin");
+    const imeSeg = document.getElementById("imeSeg");
+    const imeLatency = document.getElementById("imeLatency");
+    const imeCandidates = document.getElementById("imeCandidates");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let committedText = "";
+    let pinyinBuf = "";
+    let candidates = [];
+    let activeIndex = 0;
+    let reqSeq = 0;
+    let activeController = null;
+    let debounceTimer = null;
+
+    function triggerPrefetch(ctx) {
+      fetch("/api/prefetch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ context: ctx }),
+      }).catch(() => {});
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function renderEditor() {
+      if (!committedText && !pinyinBuf) {
+        editorSurface.innerHTML =
+          '<span class="caret"></span><span class="placeholder">点击这里，切换至英文输入法，直接敲拼音体验 Qwen3 毫秒级精准预测…</span>';
+        return;
+      }
+      const compHtml = pinyinBuf ? `<span class="composing">${escapeHtml(pinyinBuf)}</span>` : "";
+      editorSurface.innerHTML = `${escapeHtml(committedText)}${compHtml}<span class="caret"></span>`;
+    }
+
+    function renderPopup(meta = null) {
+      if (!pinyinBuf) {
+        imePopup.classList.remove("visible");
+        candidates = [];
+        activeIndex = 0;
+        return;
+      }
+      imePopup.classList.add("visible");
+      imePinyin.textContent = pinyinBuf;
+      if (meta) {
+        imeSeg.textContent = meta.seg || "";
+        imeLatency.textContent = meta.latency || "";
+      }
+      if (!candidates.length) {
+        imeCandidates.innerHTML = '<div class="cand-empty">预测中…</div>';
+        return;
+      }
+      imeCandidates.innerHTML = candidates
+        .map((c, idx) => `
+          <div class="cand-item ${idx === activeIndex ? "active" : ""}" data-idx="${idx}">
+            <span class="cand-idx">${idx + 1}</span>
+            <span>${escapeHtml(c.text)}</span>
+          </div>
+        `)
+        .join("");
+
+      imeCandidates.querySelectorAll(".cand-item").forEach((el) => {
+        el.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          commitCandidate(Number(el.dataset.idx));
+        });
+      });
+    }
+
+    function commitCandidate(idx) {
+      if (candidates[idx]) {
+        committedText += candidates[idx].text;
+      } else if (pinyinBuf) {
+        committedText += pinyinBuf;
+      }
+      pinyinBuf = "";
+      candidates = [];
+      activeIndex = 0;
+      renderEditor();
+      renderPopup();
+      triggerPrefetch(committedText);
+      editorWrap.focus();
+    }
+
+    function schedulePredict(immediate = false) {
+      if (debounceTimer) {
+        clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      if (!pinyinBuf) {
+        renderPopup();
+        return;
+      }
+      if (immediate) {
+        requestPredict();
+      } else {
+        debounceTimer = setTimeout(() => {
+          debounceTimer = null;
+          requestPredict();
+        }, 25);
+      }
+    }
+
+    async function requestPredict() {
+      if (!pinyinBuf) {
+        renderPopup();
+        return;
+      }
+      if (activeController) {
+        activeController.abort();
+      }
+      activeController = new AbortController();
+      const mySeq = ++reqSeq;
+      if (!candidates.length) {
+        renderPopup({ seg: "", latency: "…" });
+      }
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            context: committedText,
+            pinyin: pinyinBuf,
+            top_k: 6,
+          }),
+          signal: activeController.signal,
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (mySeq !== reqSeq) return;
+        const rtt = Math.round(performance.now() - t0);
+        candidates = data.candidates || [];
+        activeIndex = 0;
+        const segText = (data.segmentations && data.segmentations[0]) || "";
+        let latText;
+        if (data.cached) {
+          latText = `${rtt}ms · 缓存`;
+        } else if (data.gpu_calls === 0) {
+          latText = `${rtt}ms · 预判直出`;
+        } else {
+          latText = `模型 ${Math.round(data.llama_ms)}ms · 总计 ${rtt}ms`;
+        }
+        renderPopup({ seg: segText, latency: latText });
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        if (mySeq !== reqSeq) return;
+        imeLatency.textContent = "服务未响应";
+      }
+    }
+
+    const PUNCT_MAP = {
+      ",": "，",
+      ".": "。",
+      "?": "？",
+      "!": "！",
+      ":": "：",
+      ";": "；",
+      "(": "（",
+      ")": "）",
+    };
+
+    editorWrap.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // Letters a-z or apostrophe -> append to pinyin buffer
+      if (/^[a-zA-Z]$/.test(e.key) || (e.key === "'" && pinyinBuf)) {
+        e.preventDefault();
+        pinyinBuf += e.key.toLowerCase();
+        renderEditor();
+        schedulePredict(false);
+        return;
+      }
+
+      if (pinyinBuf) {
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          pinyinBuf = pinyinBuf.slice(0, -1);
+          renderEditor();
+          schedulePredict(false);
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          pinyinBuf = "";
+          candidates = [];
+          renderEditor();
+          renderPopup();
+          return;
+        }
+        if (e.key === " ") {
+          e.preventDefault();
+          commitCandidate(activeIndex);
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          committedText += pinyinBuf;
+          pinyinBuf = "";
+          candidates = [];
+          renderEditor();
+          renderPopup();
+          return;
+        }
+        if (/^[1-9]$/.test(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (idx < candidates.length) {
+            e.preventDefault();
+            commitCandidate(idx);
+          }
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "Tab") {
+          e.preventDefault();
+          if (candidates.length) {
+            activeIndex = (activeIndex + 1) % candidates.length;
+            renderPopup();
+          }
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (candidates.length) {
+            activeIndex = (activeIndex - 1 + candidates.length) % candidates.length;
+            renderPopup();
+          }
+          return;
+        }
+        if (PUNCT_MAP[e.key]) {
+          e.preventDefault();
+          if (candidates[activeIndex]) {
+            committedText += candidates[activeIndex].text;
+          }
+          committedText += PUNCT_MAP[e.key];
+          pinyinBuf = "";
+          candidates = [];
+          renderEditor();
+          renderPopup();
+          triggerPrefetch(committedText);
+          return;
+        }
+      } else {
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          committedText = committedText.slice(0, -1);
+          renderEditor();
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          committedText += "\n";
+          renderEditor();
+          return;
+        }
+        if (e.key === " ") {
+          e.preventDefault();
+          committedText += " ";
+          renderEditor();
+          return;
+        }
+        if (PUNCT_MAP[e.key]) {
+          e.preventDefault();
+          committedText += PUNCT_MAP[e.key];
+          renderEditor();
+          return;
+        }
+        if (e.key.length === 1) {
+          e.preventDefault();
+          committedText += e.key;
+          renderEditor();
+          return;
+        }
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      committedText = "";
+      pinyinBuf = "";
+      candidates = [];
+      renderEditor();
+      renderPopup();
+      editorWrap.focus();
+    });
+
+    document.querySelectorAll(".preset-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        committedText = btn.dataset.ctx || "";
+        pinyinBuf = btn.dataset.py || "";
+        renderEditor();
+        schedulePredict(true);
+        editorWrap.focus();
+      });
+    });
+
+    async function pollHealth() {
+      try {
+        const r = await fetch("/api/health");
+        const d = await r.json();
+        if (d.ok) {
+          statusDot.classList.add("online");
+          const cnt = d.dict_entries ? ` · ${(d.dict_entries / 10000).toFixed(0)}万词库` : "";
+          statusText.textContent = `Qwen3-0.6B-Base${cnt} 已就绪`;
+        } else {
+          statusDot.classList.remove("online");
+          statusText.textContent = "等待模型加载…";
+        }
+      } catch {
+        statusDot.classList.remove("online");
+        statusText.textContent = "后端离线";
+      }
+    }
+
+    renderEditor();
+    pollHealth();
+    triggerPrefetch("");
+    setInterval(pollHealth, 5000);
+    editorWrap.focus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+# Curated Modern Chinese Internet Slang, Buzzwords & Tech Terms
+# Format: word<TAB>pinyin<TAB>weight
+---
+name: hot_slang
+version: "2026.12"
+sort: by_weight
+...
+显眼包	xian yan bao	85000
+松弛感	song chi gan	85000
+情绪价值	qing xu jia zhi	85000
+草台班子	cao tai ban zi	85000
+电子榨菜	dian zi zha cai	80000
+遥遥领先	yao yao ling xian	85000
+硬控	ying kong	80000
+班味	ban wei	80000
+活人感	huo ren gan	80000
+偷感	tou gan	78000
+红温	hong wen	80000
+破防	po fang	90000
+破大防	po da fang	82000
+摸鱼	mo yu	95000
+内卷	nei juan	95000
+摆烂	bai lan	95000
+躺平	tang ping	95000
+搭子	da zi	88000
+饭搭子	fan da zi	85000
+旅游搭子	lv you da zi	82000
+打工人	da gong ren	92000
+牛马	niu ma	85000
+社畜	she chu	88000
+脆皮	cui pi	80000
+脆皮大学生	cui pi da xue sheng	80000
+精神状态	jing shen zhuang tai	85000
+水灵灵	shui ling ling	82000
+绝绝子	jue jue zi	80000
+尊嘟假嘟	zun du jia du	80000
+哈基米	ha ji mi	85000
+已老实	yi lao shi	82000
+那咋了	na za le	82000
+包的	bao de	80000
+主打一个	zhu da yi ge	85000
+狠狠	hen hen	85000
+栓Q	shuan q	75000
+芭比Q	ba bi q	75000
+疯狂星期四	feng kuang xing qi si	85000
+黑神话	hei shen hua	88000
+黑神话悟空	hei shen hua wu kong	85000
+原神	yuan shen	90000
+崩坏星穹铁道	beng huai xing qiong tie dao	82000
+绝区零	jue qu ling	82000
+鸣潮	ming chao	82000
+王者荣耀	wang zhe rong yao	90000
+英雄联盟	ying xiong lian meng	90000
+大模型	da mo xing	92000
+智能体	zhi neng ti	90000
+提示词	ti shi ci	88000
+上下文	shang xia wen	90000
+输入法	shu ru fa	95000
+预选词	yu xuan ci	85000
+开源	kai yuan	92000
+本地部署	ben di bu shu	88000
+显存	xian cun	90000
+显卡	xian ka	92000
+微调	wei tiao	88000
+量化	liang hua	88000
+赛博	sai bo	88000
+赛博朋克	sai bo peng ke	85000
+抽象	chou xiang	92000
+离谱	li pu	92000
+离大谱	li da pu	85000
+逆天	ni tian	90000
+绷不住	beng bu zhu	90000
+笑死	xiao si	92000
+太强了	tai qiang le	88000
+真的假的	zhen de jia de	90000
+不是哥们	bu shi ge men	88000
+兄弟们	xiong di men	90000
+家人们	jia ren men	90000
+姐妹们	jie mei men	90000
+宝子	bao zi	85000
+栓住	shuan zhu	75000
+上头	shang tou	90000
+下头	xia tou	88000
+踩雷	cai lei	88000
+避雷	bi lei	88000
+种草	zhong cao	88000
+拔草	ba cao	82000
+安利	an li	88000
+吃瓜	chi gua	90000
+塌房	ta fang	88000
+出圈	chu quan	88000
+爆火	bao huo	88000
+流量密码	liu liang mi ma	85000
+含金量	han jin liang	88000
+性价比	xing jia bi	92000
+智商税	zhi shang shui	88000
+冤种	yuan zhong	86000
+大冤种	da yuan zhong	86000
+社恐	she kong	90000
+社牛	she niu	88000
+淡人	dan ren	82000
+浓人	nong ren	80000
+平替	ping ti	88000
+反向操作	fan xiang cao zuo	82000
+双向奔赴	shuang xiang ben fu	85000
+精神内耗	jing shen nei hao	88000
+拒绝内耗	ju jue nei hao	85000
+早八	zao ba	88000
+特种兵	te zhong bing	86000
+特种兵旅游	te zhong bing lv you	82000
+显老	xian lao	78000
+氛围感	fen wei gan	88000
+仪式感	yi shi gan	88000
+破碎感	po sui gan	82000
+少年感	shao nian gan	84000
+高级感	gao ji gan	86000
+多巴胺	duo ba an	85000
+美拉德	mei la de	80000
+配享太庙	pei xiang tai miao	82000
+封神	feng shen	88000
+神作	shen zuo	86000
+史诗级	shi shi ji	86000
+天花板	tian hua ban	90000
+绝杀	jue sha	88000
+秒杀	miao sha	90000
+拉满	la man	88000
+直接拉满	zhi jie la man	84000
+拿下	na xia	90000
+冲冲冲	chong chong chong	86000
+稳了	wen le	88000
+寄了	ji le	86000
+凉凉	liang liang	86000
+懂的都懂	dong de dou dong	86000
+有一说一	you yi shuo yi	88000
+不得不说	bu de bu shuo	90000
+怎么说呢	zen me shuo ne	88000
+话又说回来	hua you shuo hui lai	85000
+问题是	wen ti shi	90000
+关键是	guan jian shi	90000
+说白了	shuo bai le	90000
+说实话	shuo shi hua	92000
+讲道理	jiang dao li	88000
+有一点	you yi dian	90000
+差不多	cha bu duo	92000
+没毛病	mei mao bing	90000
+没问题	mei wen ti	95000
+搞定了	gao ding le	90000
+可以的	ke yi de	90000
+行吧	xing ba	90000
+好家伙	hao jia huo	88000
+我裂开了	wo lie kai le	82000
+太难了	tai nan le	88000
+太真实了	tai zhen shi le	86000
+太离谱了	tai li pu le	86000
+真香	zhen xiang	90000
+真香定律	zhen xiang ding lv	82000
+yyds	y y d s	80000
+永远的神	yong yuan de shen	85000
+绝了	jue le	90000
+牛逼	niu bi	90000
+厉害了	li hai le	88000
+给力	gei li	88000
+靠谱	kao pu	92000
+不靠谱	bu kao pu	88000
+摸不着头脑	mo bu zhao tou nao	82000
+一脸懵逼	yi lian meng bi	85000
+灵魂拷问	ling hun kao wen	84000
+降维打击	jiang wei da ji	88000
+信息茧房	xin xi jian fang	86000
+流量焦虑	liu liang jiao lv	82000
+知识付费	zhi shi fu fei	84000
+私域流量	si yu liu liang	82000
+底层逻辑	di ceng luo ji	86000
+顶层设计	ding ceng she ji	84000
+抓手	zhua shou	84000
+赋能	fu neng	84000
+对齐	dui qi	86000
+拉齐	la qi	84000
+闭环	bi huan	88000
+颗粒度	ke li du	86000
+复盘	fu pan	88000
+落地	luo di	90000
+迭代	die dai	88000
+重构	zhong gou	88000
+踩坑	cai keng	88000
+填坑	tian keng	84000
+跑通	pao tong	86000
+丝滑	si hua	90000
+极简	ji jian	90000
+极简风	ji jian feng	86000
+白底灰边	bai di hui bian	82000
